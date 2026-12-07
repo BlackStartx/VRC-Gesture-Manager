@@ -1359,6 +1359,42 @@ namespace BlackStartX.GestureManager.Editor.Modules.Vrc3
             _default[receiver] = receiver.contentTypes;
             receiver.paramAccess = ParamAccess(receiver.parameter);
             receiver.contentTypes = ContactFlagsFor(Settings.isRemote, receiver);
+            if (!string.IsNullOrWhiteSpace(receiver.parameter)) ReceiverAdvancedContactSetup(receiver);
+        }
+
+        private void ReceiverAdvancedContactSetup(ContactReceiver receiver)
+        {
+            if (receiver.HasAdvancedParameter(param: ContactReceiver.AdvancedParameter.SenderType))
+                receiver.param_SenderType = ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_TYPE);
+            if (receiver.HasAdvancedParameter(param: ContactReceiver.AdvancedParameter.SenderLocalPosition))
+                (receiver.param_SenderLocalPositionX, receiver.param_SenderLocalPositionY, receiver.param_SenderLocalPositionZ) = (
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_LOCAL_POSITION_X),
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_LOCAL_POSITION_Y),
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_LOCAL_POSITION_Z));
+            if (receiver.HasAdvancedParameter(param: ContactReceiver.AdvancedParameter.SenderLossyScale))
+                (receiver.param_SenderLossyScaleX, receiver.param_SenderLossyScaleY, receiver.param_SenderLossyScaleZ) = (
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_LOSSY_SCALE_X),
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_LOSSY_SCALE_Y),
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_LOSSY_SCALE_Z));
+            if (receiver.HasAdvancedParameter(param: ContactReceiver.AdvancedParameter.SenderVelocity))
+                (receiver.param_SenderVelocityX, receiver.param_SenderVelocityY, receiver.param_SenderVelocityZ, receiver.param_SenderVelocityMagnitude) = (
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_VELOCITY_X),
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_VELOCITY_Y),
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_VELOCITY_Z),
+                    ParamAccess(receiver.parameter + ContactReceiver.PARAM_SENDER_VELOCITY_MAGNITUDE));
+            if (receiver.HasAdvancedParameter(param: ContactReceiver.AdvancedParameter.PointSeparation))
+                receiver.param_PointSeparation = ParamAccess(receiver.parameter + ContactReceiver.PARAM_POINT_SEPARATION);
+            if (receiver.HasAdvancedParameter(param: ContactReceiver.AdvancedParameter.ProximitySpeed) && receiver.receiverType == ContactReceiver.ReceiverType.Proximity)
+                receiver.param_ProximitySpeed = ParamAccess(receiver.parameter + ContactReceiver.PARAM_PROXIMITY_SPEED);
+            if (receiver.HasAdvancedParameter(param: ContactReceiver.AdvancedParameter.CollisionTags) && receiver.collisionTags != null) ReceiverCollisionTagsSetup(receiver);
+        }
+
+        private void ReceiverCollisionTagsSetup(ContactReceiver receiver)
+        {
+            receiver.param_CollisionTagsEnabledSet = new HashSet<string>();
+            receiver.param_CollisionTags = new Dictionary<string, IAnimParameterAccess>();
+            foreach (var tString in receiver.collisionTags.Where(tString => !string.IsNullOrWhiteSpace(tString)))
+                receiver.param_CollisionTags[tString] = ParamAccess(receiver.parameter + ContactReceiver.PARAM_COLLISION_TAG_PREFIX + tString);
         }
 
         private void SenderBaseSetup(ContactSender sender)
