@@ -1,6 +1,5 @@
 ﻿#if VRC_SDK_VRCSDK3
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using VRC.Dynamics;
 using VRC.SDK3.Avatars.Components;
@@ -11,6 +10,7 @@ namespace BlackStartX.GestureManager.Editor.Modules.Vrc3.AvatarDynamics
     public static class AvatarDynamicReset
     {
         private const VRCAvatarDescriptor.ColliderConfig.State Disabled = VRCAvatarDescriptor.ColliderConfig.State.Disabled;
+        private const string GeneratedContactsName = "Gesture Manager Contacts";
 
         private static readonly Dictionary<HumanBodyBones, (System.Func<VRCAvatarDescriptor, VRCAvatarDescriptor.ColliderConfig>, string[])> Bones = new()
         {
@@ -32,24 +32,32 @@ namespace BlackStartX.GestureManager.Editor.Modules.Vrc3.AvatarDynamics
 
         public static void ReinstallAvatarColliders(ModuleVrc3 module)
         {
-            var sEnumerable = module.Avatar.GetComponentsInChildren<VRCContactSender>().Where(sender => sender.hideFlags == HideFlags.HideAndDontSave);
-            foreach (var sender in sEnumerable) Object.DestroyImmediate(sender);
+            var avatarRoot = module.Avatar.transform;
+            var previousContacts = avatarRoot.Find(GeneratedContactsName);
+            if (previousContacts && previousContacts.CompareTag("EditorOnly")) Object.DestroyImmediate(previousContacts.gameObject);
             var avatar = module.AvatarAnimator.avatar;
             if (!avatar || !avatar.isHuman) return;
+            Transform generatedRoot = null;
             foreach (var pair in Bones)
             {
                 var transform = module.AvatarAnimator.GetBoneTransform(pair.Key);
                 var collider = pair.Value.Item1(module.AvatarDescriptor);
                 if (!transform || collider.state == Disabled) continue;
-                Install(transform, collider, pair.Value.Item2);
+                if (generatedRoot == null)
+                {
+                    generatedRoot = new GameObject(GeneratedContactsName) { tag = "EditorOnly" }.transform;
+                    generatedRoot.SetParent(avatarRoot, false);
+                }
+                Install(generatedRoot, transform, collider, pair.Value.Item2);
             }
         }
 
-        private static void Install(Transform transform, VRCAvatarDescriptor.ColliderConfig collider, string[] tags)
+        private static void Install(Transform generatedRoot, Transform transform, VRCAvatarDescriptor.ColliderConfig collider, string[] tags)
         {
-            var sender = transform.gameObject.AddComponent<VRCContactSender>();
+            var senderObject = new GameObject(tags[0]);
+            senderObject.transform.SetParent(generatedRoot, false);
+            var sender = senderObject.AddComponent<VRCContactSender>();
             sender.shapeType = ContactBase.ShapeType.Capsule;
-            sender.hideFlags = HideFlags.HideAndDontSave;
             sender.position = collider.position;
             sender.rotation = collider.rotation;
             sender.collisionTags.AddRange(tags);
