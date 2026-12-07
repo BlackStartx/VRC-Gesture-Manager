@@ -586,6 +586,8 @@ namespace BlackStartX.GestureManager.Editor.Modules.Vrc3
 
         private bool IsWatchingAnimatorPerformance(RadialMenu menu) => menu.ToolBar.Selected == 1 && AvatarTools.PerformanceAnimator.Watching;
 
+        private AnimParameterAccessAvatarGmg ParamAccess(string parameter) => new(this, parameter);
+
         private void RemoveVise() => SetViseVisual(0);
 
         private void OnBrokenSimulation()
@@ -1355,8 +1357,8 @@ namespace BlackStartX.GestureManager.Editor.Modules.Vrc3
         {
             Receivers.Add(receiver);
             _default[receiver] = receiver.contentTypes;
+            receiver.paramAccess = ParamAccess(receiver.parameter);
             receiver.contentTypes = ContactFlagsFor(Settings.isRemote, receiver);
-            receiver.paramAccess = new AnimParameterAccessAvatarGmg(this, receiver.parameter);
         }
 
         private void SenderBaseSetup(ContactSender sender)
@@ -1370,9 +1372,9 @@ namespace BlackStartX.GestureManager.Editor.Modules.Vrc3
 
         private void RaycastBaseSetup(VRCRaycast raycast)
         {
-            raycast.param_Distance = new AnimParameterAccessAvatarGmg(this, raycast.Parameter + VRCRaycast.PARAM_DISTANCE);
-            raycast.param_Ratio = new AnimParameterAccessAvatarGmg(this, raycast.Parameter + VRCRaycast.PARAM_RATIO);
-            raycast.param_Hit = new AnimParameterAccessAvatarGmg(this, raycast.Parameter + VRCRaycast.PARAM_HIT);
+            raycast.param_Distance = ParamAccess(raycast.Parameter + VRCRaycast.PARAM_DISTANCE);
+            raycast.param_Ratio = ParamAccess(raycast.Parameter + VRCRaycast.PARAM_RATIO);
+            raycast.param_Hit = ParamAccess(raycast.Parameter + VRCRaycast.PARAM_HIT);
         }
 
         private void AudioSourcePlayAudio(AudioSource source, VRC_AnimatorPlayAudio audio, float delayValue = 0f)
@@ -1427,11 +1429,11 @@ namespace BlackStartX.GestureManager.Editor.Modules.Vrc3
 
         private void PhysBoneBaseSetup(VRCPhysBoneBase vrcPhysBoneBase)
         {
-            vrcPhysBoneBase.param_IsGrabbed = new AnimParameterAccessAvatarGmg(this, vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_ISGRABBED);
-            vrcPhysBoneBase.param_IsPosed = new AnimParameterAccessAvatarGmg(this, vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_ISPOSED);
-            vrcPhysBoneBase.param_Stretch = new AnimParameterAccessAvatarGmg(this, vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_STRETCH);
-            vrcPhysBoneBase.param_Squish = new AnimParameterAccessAvatarGmg(this, vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_SQUISH);
-            vrcPhysBoneBase.param_Angle = new AnimParameterAccessAvatarGmg(this, vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_ANGLE);
+            vrcPhysBoneBase.param_IsGrabbed = ParamAccess(vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_ISGRABBED);
+            vrcPhysBoneBase.param_IsPosed = ParamAccess(vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_ISPOSED);
+            vrcPhysBoneBase.param_Stretch = ParamAccess(vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_STRETCH);
+            vrcPhysBoneBase.param_Squish = ParamAccess(vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_SQUISH);
+            vrcPhysBoneBase.param_Angle = ParamAccess(vrcPhysBoneBase.parameter + VRCPhysBoneBase.PARAM_ANGLE);
             _physBones.Add(vrcPhysBoneBase);
         }
 
